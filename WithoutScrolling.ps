@@ -1,0 +1,69 @@
+# Close Edge if it is running
+Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Seconds 2
+
+# Edge profile path
+$edgeProfile = "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default"
+
+# Delete browsing history file
+Remove-Item "$edgeProfile\History" -Force -ErrorAction SilentlyContinue
+
+# Optional: also clear cache
+Remove-Item "$edgeProfile\Cache\*" -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host "Edge browsing history cleared."
+Start-Sleep -Seconds 2
+
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+
+# Edge Path
+$edgePath = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+if (!(Test-Path $edgePath)) {
+    $edgePath = "C:\Program Files\Microsoft\Edge\Application\msedge.exe"
+}
+
+# Word list
+$wordList = @(
+"apple","banana","technology","mountain","ocean","finance","health","science","music","travel","computer","keyboard","monitor","internet","browser","cloud","server","database","network","security","software","hardware","automation","robot","artificial","intelligence","machine","learning","python","powershell","java","coding","developer","engineer","system","destination","market"
+)
+
+# Function: Type like human
+function Type-Human($text) {
+    foreach ($char in $text.ToCharArray()) {
+        [System.Windows.Forms.SendKeys]::SendWait($char)
+        Start-Sleep -Milliseconds (Get-Random -Minimum 80 -Maximum 250)
+    }
+}
+
+foreach ($word in $wordList) {
+
+    # Open Edge
+    Start-Process $edgePath
+    Start-Sleep -Seconds 3
+
+    # Focus address bar
+    [System.Windows.Forms.SendKeys]::SendWait("^l")
+    Start-Sleep -Milliseconds 500
+
+    # Type search
+    Type-Human $word
+    Start-Sleep -Milliseconds (Get-Random -Minimum 400 -Maximum 900)
+
+    # Press Enter
+    [System.Windows.Forms.SendKeys]::SendWait("{ENTER}")
+
+    # Wait on results page (simulate reading)
+    Start-Sleep -Seconds (Get-Random -Minimum 4 -Maximum 8)
+
+    # Random close time (extra delay before closing)
+    Start-Sleep -Seconds (Get-Random -Minimum 2 -Maximum 6)
+
+    # Close tab
+    [System.Windows.Forms.SendKeys]::SendWait("^w")
+
+    # Delay before next search
+    Start-Sleep -Seconds (Get-Random -Minimum 3 -Maximum 7)
+}
+
+Write-Host "Completed browsing without scrolling."
